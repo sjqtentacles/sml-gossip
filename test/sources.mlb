@@ -1,0 +1,16 @@
+(* Test executable basis: the gossip library (which pulls in the vendored
+   sml-prng) plus the harness, helpers, and per-feature suites. *)
+$(SML_LIB)/basis/basis.mlb
+
+../src/gossip.mlb
+
+harness.sml
+support.sml
+test_make.sml
+test_healthy.sml
+test_failure.sml
+test_incarnation.sml
+test_determinism.sml
+test_trace.sml
+entry.sml
+main.sml
