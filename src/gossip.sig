@@ -67,9 +67,10 @@ sig
      probes it; an unresponsive (actually-failed) peer is recorded `Suspect`
      with the tick it was first suspected; the two interacting nodes exchange
      and merge membership tables (epidemic dissemination); a live node that sees
-     itself suspected refutes by bumping its incarnation; and any node that has
-     been `Suspect` in a view for more than `suspectTimeout` ticks is aged out
-     to `Dead`. Returns the new cluster (PRNG state advanced). *)
+     itself suspected refutes by bumping its incarnation, and its partner in that
+     exchange hears the refutation at once; and any node that has been `Suspect`
+     in a live node's view for more than `suspectTimeout` ticks is aged out to
+     `Dead`. Returns the new cluster (PRNG state advanced). *)
   val step : cluster -> int -> cluster
 
   (* `kill c i` marks node `i` as actually failed in the simulation: from now on

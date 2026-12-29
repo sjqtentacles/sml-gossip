@@ -15,7 +15,7 @@ logical tick, not a wall clock. No FFI and no external dependencies at runtime,
 
 ## Status
 
-- 39 assertions, green on MLton and Poly/ML.
+- 48 assertions, green on MLton and Poly/ML.
 - Basis-library + vendored `sml-prng` only; deterministic across compilers.
 - Vendors `sml-prng` (Layout B) under
   `lib/github.com/sjqtentacles/sml-prng/`, so the repo builds standalone.
@@ -45,6 +45,8 @@ combines two mechanisms, both simulated here:
 - **Epidemic dissemination.** When two live nodes interact, they merge each
   other's membership tables, so an update started anywhere reaches the whole
   cluster in a logarithmic number of rounds.
+  A node that refutes a suspicion during an exchange tells its partner in that
+  same exchange. A killed node takes no part: its own view is frozen.
 
 **Incarnation numbers (refutation).** Each node carries a monotonic incarnation
 counter. Updates about a node are ordered by incarnation first, then by status
@@ -154,7 +156,7 @@ make example     # build + run examples/demo.sml
 make clean
 ```
 
-Both compilers run the same strict-TDD suite (39 assertions):
+Both compilers run the same strict-TDD suite (48 assertions):
 
 - **initial state** — a fresh cluster is all-alive at incarnation 0 and
   trivially converged; degenerate (0- and 1-node) clusters are handled, and

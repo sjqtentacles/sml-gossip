@@ -238,11 +238,12 @@ struct
               (* successful probe: exchange and merge tables both ways *)
               let
                 val jRow0 = nth (views, j)
-                val iRow1 = mergeViews (iRow0, jRow0)
-                val jRow1 = mergeViews (jRow0, iRow0)
-                (* each node refutes stale suspicions about itself *)
-                val iRow2 = refute (iRow1, i)
-                val jRow2 = refute (jRow1, j)
+                (* each node refutes stale suspicions about itself, and the
+                   refutation is part of what it tells its partner *)
+                val iRow1 = refute (mergeViews (iRow0, jRow0), i)
+                val jRow1 = refute (mergeViews (jRow0, iRow0), j)
+                val iRow2 = mergeViews (iRow1, jRow1)
+                val jRow2 = mergeViews (jRow1, iRow1)
                 val views1 = setNth (views, i, iRow2)
                 val views2 = setNth (views1, j, jRow2)
               in
@@ -263,9 +264,12 @@ struct
       val (viewsAfter, rngAfter) =
         List.foldl doNode (#views c, #rng c) ids
 
-      (* age out suspects everywhere, after the round's interactions *)
+      (* age out suspects after the round's interactions, in live nodes' views
+         only: a killed node no longer updates its view *)
       val viewsAged =
-        List.map (fn row => ageRow (row, t, timeout)) viewsAfter
+        mapiL (fn (i, row) =>
+                 if nth (#alive c, i) then ageRow (row, t, timeout) else row)
+              viewsAfter
     in
       { nodes = n
       , suspectTimeout = timeout
