@@ -60,6 +60,19 @@ struct
                  (G.Dead,
                   case G.agreedStatus cEarly victim of
                     SOME s => s | NONE => G.Alive)
+
+      (* a killed node takes no part in rounds, so its own view stays as it was,
+         suspicion clocks included; a live node's suspicion still ages out *)
+      val () = Harness.section "failure: a killed node's view is frozen"
+      val susp = G.inject (G.make { nodes = 3, seed = 0w1, suspectTimeout = 0 }) 0 1 0
+      val frozen = steps (G.kill susp 0) 5 10
+      val () = checkStatus "killed node 0 still holds node 1 Suspect"
+                 (G.Suspect, G.statusInView frozen 0 1)
+      val () = checkMembership "killed node 0's whole view unchanged"
+                 (G.membershipOf susp 0, G.membershipOf frozen 0)
+      val lone = G.step (G.kill (G.inject susp 2 1 0) 1) 5
+      val () = checkStatus "live node 0 ages its suspicion of node 1 to Dead"
+                 (G.Dead, G.statusInView lone 0 1)
     in
       ()
     end

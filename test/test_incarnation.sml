@@ -67,6 +67,34 @@ struct
       val () = checkStatus "node 2 stays Dead under continued gossip"
                  (G.Dead,
                   case G.agreedStatus cd2 2 of SOME s => s | NONE => G.Alive)
+
+      (* Node 0 suspects node 1. In the step the peer picks are 0->2, 1->2,
+         2->0, so node 2 passes the suspicion to node 1, which refutes it during
+         that same exchange: node 2 must leave the exchange knowing. With
+         suspectTimeout = 0 a stale Suspect would be aged to Dead at once. *)
+      val () = Harness.section "incarnation: the exchange partner hears the refutation"
+      fun refuted timeout =
+        G.step (G.inject (G.make { nodes = 3, seed = 0w1
+                                 , suspectTimeout = timeout }) 0 1 0) 1
+      val r0 = refuted 0
+      val () = Harness.checkInt "node 1 refuted once" (1, G.incarnationInView r0 1 1)
+      val () = checkStatus "partner sees node 1 Alive" (G.Alive, G.statusInView r0 2 1)
+      val () = Harness.checkInt "partner holds the new incarnation"
+                 (1, G.incarnationInView r0 2 1)
+      val () = checkStatus "partner sees node 1 Alive with a longer timeout"
+                 (G.Alive, G.statusInView (refuted 5) 2 1)
+
+      (* two nodes: one exchange settles it on both sides, whoever is prober *)
+      fun pair (i, j) =
+        G.step (G.inject (G.make { nodes = 2, seed = 0w3
+                                 , suspectTimeout = 0 }) i j 0) 1
+      fun settled c =
+        G.converged c andalso G.agreedStatus c 0 = SOME G.Alive
+        andalso G.agreedStatus c 1 = SOME G.Alive
+      val () = Harness.checkBool "two nodes, prober suspects peer: one step settles"
+                 (true, settled (pair (0, 1)))
+      val () = Harness.checkBool "two nodes, peer suspects prober: one step settles"
+                 (true, settled (pair (1, 0)))
     in
       ()
     end
